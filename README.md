@@ -95,3 +95,30 @@ flowchart TD
     rift_chamber -->|Grab Rift Edge| rift_death["14. DEATH: Torn by Void"]
     rift_chamber -->|Take Side Tunnel| vault_antechamber
 ```
+
+## Peer Programming and Partner Review
+
+We wrote pseudocode together and had each other write part of the JavaScript. We met on Teams to walk through the scene list, then reviewed the finished code for bugs (missing item checks, the timer, and the ending badges) before combining it.
+
+## Project Files
+
+- `index.html`: the page: title, three paragraphs, image, buttons, input, and lists.
+- `styles.css`: simple colors, fonts, image size, and button styling.
+- `script.js`: the 13 scenes, three classes, item checks, riddle, timer, save/load, and event listeners.
+- `assets/`: the castle picture and sound effect.
+
+**Sound citation:** "Creaky wooden casket" by stephan, via Wikimedia Commons, public domain. Source: https://commons.wikimedia.org/wiki/File:Creaky_wooden_casket.ogg
+
+**Image citation:** "Burg Eltz am frühen Morgen" by Johannes Dörrstock, via Wikimedia Commons, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source: https://commons.wikimedia.org/wiki/File:Burg_Eltz_am_fr%C3%BChen_Morgen.jpg
+
+Open `index.html` in a modern browser to play.
+
+## Code Overview
+
+- `Item`, `Scene`, and `Game` are the three classes. A `Scene` holds the title, text, and buttons for one room; `Game` holds the current room, bag, health, and flags.
+- `showScene()` puts one scene on the page. It fills the three paragraphs, swaps the image, builds the buttons, and starts the timer on the ridge.
+- `renderChoices()` creates each button with `createElement()` and `appendChild()`, and hides buttons that need an item you do not have.
+- `addItem()` adds an item to the bag array and the visible list. `renderInventory()` redraws that list after a load.
+- `showClues()` uses a `for` loop to list everything discovered. `addJournal()` appends a new `<p>` to the journal.
+- `saveGame()` uses `JSON.stringify()`, and `loadGame()` uses `JSON.parse()`. Both use `try`/`catch` so a browser error cannot break the game.
+- The event listeners handle button clicks, the riddle form, the image hover hint, and keyboard shortcuts.
