@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Ashvault</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <h1>Ashvault</h1>
+    <p>Health: <span id="health">3</span> &nbsp; Time: <span id="timer">-</span></p>
+
+    <h2 id="scene-title"></h2>
+    <img id="story-image" src="assets/scene.jpg" alt="An old castle in the ruins">
+    <div id="hint">Hint</div>
+
+    <p id="paragraph1"></p>
+    <p id="paragraph2"></p>
+    <p id="paragraph3"></p>
+    <p id="note"></p>
+
+    <form id="riddle-form" class="hide">
+      <label for="riddle-answer">The gargoyle asks: what disappears when you say its name?</label>
+      <input id="riddle-answer" type="text" maxlength="20">
+      <button type="submit">Answer</button>
+      <p id="riddle-feedback"></p>
+    </form>
+
+    <div id="choices"></div>
+    <p id="ending"></p>
+
+    <h3>Your bag</h3>
+    <ul id="inventory"></ul>
+
+    <h3>Journal</h3>
+    <div id="journal"></div>
+    <button id="review">Review clues</button>
+    <div id="clues"></div>
+
+    <p id="save-status"></p>
+    <button id="save">Save</button>
+    <button id="load">Load</button>
+    <button id="restart">Start over</button>
+  </body>
+</html>

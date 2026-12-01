@@ -1,0 +1,52 @@
+body, button, input {
+  font-family: Arial, sans-serif;
+}
+
+body {
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 0 15px;
+  color: #222;
+  background: #fff;
+}
+
+img {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  border: 1px solid #ccc;
+}
+
+button {
+  display: block;
+  width: 100%;
+  margin: 8px auto;
+  padding: 10px;
+  font-size: 16px;
+  text-align: center;
+  background: #eee;
+  border: 1px solid #999;
+  cursor: pointer;
+}
+
+input {
+  padding: 8px;
+  font-size: 16px;
+}
+
+#choices { text-align: center; }
+
+#hint {
+  display: none;
+  padding: 10px;
+  background: #fff3cd;
+  border: 1px solid #e0c060;
+}
+
+.hide { display: none; }
+
+#note { color: #888; }
+#ending { font-size: 20px; font-weight: bold; }
+h3 { margin-top: 24px; }
+#journal p, #clues p { margin: 4px 0; }
