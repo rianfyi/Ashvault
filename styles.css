@@ -1,52 +1,342 @@
-body, button, input {
-  font-family: Arial, sans-serif;
+/* ============================================
+   Ashvault – Dark Fantasy Theme
+   ============================================ */
+
+:root {
+  --bg-deep: #0f0e13;
+  --bg-card: #1a1821;
+  --bg-elevated: #24212c;
+  --border: #3a3545;
+  --text: #e8e4f0;
+  --text-muted: #9b94a8;
+  --accent-gold: #d4a84b;
+  --accent-blue: #5b8fbf;
+  --accent-red: #c45c5c;
+  --accent-purple: #8b6bb8;
+  --success: #6a9b6a;
+  --warning: #c9a227;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
-  max-width: 600px;
-  margin: 30px auto;
-  padding: 0 15px;
-  color: #222;
-  background: #fff;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
 }
 
-img {
-  display: block;
-  width: 100%;
-  max-width: 400px;
-  height: auto;
-  border: 1px solid #ccc;
+/* ---------- Main container ---------- */
+body {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 18px 48px;
 }
 
-button {
-  display: block;
-  width: 100%;
-  margin: 8px auto;
-  padding: 10px;
-  font-size: 16px;
+/* ---------- Header / Title ---------- */
+h1 {
+  margin: 0 0 8px;
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-gold);
   text-align: center;
-  background: #eee;
-  border: 1px solid #999;
-  cursor: pointer;
+  text-shadow: 0 0 24px rgba(212, 168, 75, 0.25);
 }
 
-input {
-  padding: 8px;
-  font-size: 16px;
+/* Status bar (Health + Timer) */
+body > p:first-of-type {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin: 0 0 28px;
+  padding: 10px 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: var(--text-muted);
 }
 
-#choices { text-align: center; }
+#health,
+#timer {
+  color: var(--text);
+  font-weight: 600;
+}
 
+/* ---------- Scene Title ---------- */
+#scene-title {
+  margin: 0 0 16px;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Story Image ---------- */
+#story-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  margin: 0 auto 20px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+#story-image:hover {
+  transform: scale(1.01);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Tooltip / Hint */
 #hint {
   display: none;
-  padding: 10px;
-  background: #fff3cd;
-  border: 1px solid #e0c060;
+  margin: -12px auto 18px;
+  max-width: 90%;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent-gold);
+  border-radius: 6px;
+  color: var(--accent-gold);
+  font-size: 0.9rem;
+  text-align: center;
 }
 
-.hide { display: none; }
+/* ---------- Story paragraphs ---------- */
+#paragraph1,
+#paragraph2,
+#paragraph3 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  color: var(--text);
+}
 
-#note { color: #888; }
-#ending { font-size: 20px; font-weight: bold; }
-h3 { margin-top: 24px; }
-#journal p, #clues p { margin: 4px 0; }
+#paragraph1 {
+  font-size: 1.1rem;
+}
+
+#note {
+  margin: 12px 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-style: italic;
+  min-height: 1.4em;
+}
+
+/* ---------- Riddle Form ---------- */
+#riddle-form {
+  margin: 20px 0;
+  padding: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+#riddle-form label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+#riddle-answer {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 1rem;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+#riddle-answer:focus {
+  border-color: var(--accent-purple);
+}
+
+#riddle-feedback {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  color: var(--accent-gold);
+}
+
+/* ---------- Choice Buttons ---------- */
+#choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 24px 0;
+}
+
+#choices button {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  text-align: left;
+}
+
+#choices button:hover {
+  background: #2e2a38;
+  border-color: var(--accent-purple);
+  transform: translateY(-1px);
+}
+
+#choices button:active {
+  transform: translateY(0);
+}
+
+#choices button:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Ending Badge ---------- */
+#ending {
+  margin: 20px 0;
+  padding: 16px 20px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 10px;
+  letter-spacing: 0.03em;
+  min-height: 1.5em;
+}
+
+/* The JS already sets the color; these add the badge look */
+#ending:not(:empty) {
+  background: var(--bg-card);
+  border: 2px solid currentColor;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Inventory & Journal ---------- */
+h3 {
+  margin: 32px 0 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+#inventory {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#inventory li {
+  padding: 6px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+#journal,
+#clues {
+  margin-bottom: 12px;
+}
+
+#journal p,
+#clues p {
+  margin: 4px 0;
+  padding: 6px 10px;
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent-purple);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Utility Buttons (Save / Load / Restart / Review) ---------- */
+#review,
+#save,
+#load,
+#restart,
+#riddle-form button {
+  display: inline-block;
+  margin: 6px 6px 6px 0;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+#review:hover,
+#save:hover,
+#load:hover,
+#riddle-form button:hover {
+  background: #2e2a38;
+  border-color: var(--accent-blue);
+}
+
+#restart {
+  background: transparent;
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+}
+
+#restart:hover {
+  background: rgba(196, 92, 92, 0.15);
+}
+
+#save-status {
+  margin: 12px 0 4px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  min-height: 1.3em;
+}
+
+/* ---------- Utility ---------- */
+.hide {
+  display: none !important;
+}
+
+/* ---------- Responsive tweaks ---------- */
+@media (max-width: 520px) {
+  body {
+    padding: 16px 12px 40px;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  #scene-title {
+    font-size: 1.3rem;
+  }
+
+  #choices button {
+    padding: 12px 14px;
+  }
+}
