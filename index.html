@@ -2,14 +2,17 @@
 <html>
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ashvault</title>
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
   </head>
   <body>
     <h1>Ashvault</h1>
+    <!-- Current health and scene -->
     <p>Health: <span id="health">3</span> &nbsp; Time: <span id="timer">-</span></p>
 
+    <!-- Scene text, artwork, and hint -->
     <h2 id="scene-title"></h2>
     <img id="story-image" src="assets/scene.jpg" alt="An old castle in the ruins">
     <div id="hint">Hint</div>
@@ -19,16 +22,23 @@
     <p id="paragraph3"></p>
     <p id="note"></p>
 
+    <!-- Riddle challenge -->
     <form id="riddle-form" class="hide">
       <label for="riddle-answer">The gargoyle asks: what disappears when you say its name?</label>
       <input id="riddle-answer" type="text" maxlength="20">
-      <button type="submit">Answer</button>
+      <button id="riddle-submit" type="submit">Answer</button>
       <p id="riddle-feedback"></p>
     </form>
 
-    <div id="choices"></div>
-    <p id="ending"></p>
+    <!-- Story choices and ending -->
+    <div id="choices">
+      <button type="button" id="story-choice-1" class="story-choice" hidden></button>
+      <button type="button" id="story-choice-2" class="story-choice" hidden></button>
+      <button type="button" id="story-choice-3" class="story-choice" hidden></button>
+    </div>
+    <p id="ending" class="ending" role="status" aria-live="polite"></p>
 
+    <!-- Inventory and journal -->
     <h3>Your bag</h3>
     <ul id="inventory"></ul>
 
@@ -37,9 +47,12 @@
     <button id="review">Review clues</button>
     <div id="clues"></div>
 
+    <!-- Save, load, and restart controls -->
     <p id="save-status"></p>
-    <button id="save">Save</button>
-    <button id="load">Load</button>
-    <button id="restart">Start over</button>
+    <div id="utility-controls" class="utility-controls" aria-label="Game controls">
+      <button id="save" class="utility-button save-button" type="button">Save</button>
+      <button id="load" class="utility-button load-button" type="button">Load</button>
+      <button id="restart" class="utility-button restart-button" type="button">Start over</button>
+    </div>
   </body>
 </html>

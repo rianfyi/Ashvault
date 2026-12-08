@@ -22,20 +22,14 @@
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  background: var(--bg-deep);
-  color: var(--text);
-  line-height: 1.55;
-  min-height: 100vh;
-}
-
-/* ---------- Main container ---------- */
-body {
   max-width: 720px;
   margin: 0 auto;
   padding: 24px 18px 48px;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--bg-deep);
+  line-height: 1.55;
+  min-height: 100vh;
 }
 
 /* ---------- Header / Title ---------- */
@@ -52,8 +46,9 @@ h1 {
 /* Status bar (Health + Timer) */
 body > p:first-of-type {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 28px;
+  gap: 8px 28px;
   margin: 0 0 28px;
   padding: 10px 18px;
   background: var(--bg-elevated);
@@ -128,10 +123,10 @@ body > p:first-of-type {
 
 #note {
   margin: 12px 0;
+  min-height: 1.4em;
   font-size: 0.95rem;
   color: var(--text-muted);
   font-style: italic;
-  min-height: 1.4em;
 }
 
 /* ---------- Riddle Form ---------- */
@@ -195,6 +190,10 @@ body > p:first-of-type {
   text-align: left;
 }
 
+#choices button[hidden] {
+  display: none !important;
+}
+
 #choices button:hover {
   background: #2e2a38;
   border-color: var(--accent-purple);
@@ -203,11 +202,6 @@ body > p:first-of-type {
 
 #choices button:active {
   transform: translateY(0);
-}
-
-#choices button:focus-visible {
-  outline: 2px solid var(--accent-gold);
-  outline-offset: 2px;
 }
 
 /* ---------- Ending Badge ---------- */
@@ -220,18 +214,52 @@ body > p:first-of-type {
   border-radius: 10px;
   letter-spacing: 0.03em;
   min-height: 1.5em;
+  overflow-wrap: anywhere;
 }
 
-/* The JS already sets the color; these add the badge look */
+.ending {
+  font-size: 20px;
+  font-weight: bold;
+}
+
 #ending:not(:empty) {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
   background: var(--bg-card);
   border: 2px solid currentColor;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
 }
 
+.ending--treasure,
+.ending--new-world,
+.ending--game-over {
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+#ending.ending--treasure {
+  color: #1f2937;
+  background: #fde68a;
+  border-color: #7a4b00;
+}
+
+#ending.ending--new-world {
+  color: #0c3b61;
+  background: #dbeafe;
+  border-color: #1d4ed8;
+}
+
+#ending.ending--game-over {
+  color: #fff;
+  background: #7f1d1d;
+  border-color: #450a0a;
+  box-shadow: 0 0 20px rgba(196, 92, 92, 0.3);
+}
+
 /* ---------- Inventory & Journal ---------- */
 h3 {
-  margin: 32px 0 10px;
+  margin: 24px 0 10px;
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--accent-gold);
@@ -275,10 +303,8 @@ h3 {
 
 /* ---------- Utility Buttons (Save / Load / Restart / Review) ---------- */
 #review,
-#save,
-#load,
-#restart,
-#riddle-form button {
+#riddle-form button,
+.utility-controls .utility-button {
   display: inline-block;
   margin: 6px 6px 6px 0;
   padding: 10px 18px;
@@ -289,25 +315,56 @@ h3 {
   border: 1px solid var(--border);
   border-radius: 6px;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, border-color 0.2s, filter 0.2s;
 }
 
 #review:hover,
-#save:hover,
-#load:hover,
 #riddle-form button:hover {
   background: #2e2a38;
   border-color: var(--accent-blue);
 }
 
-#restart {
-  background: transparent;
-  border-color: var(--accent-red);
-  color: var(--accent-red);
+.utility-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
 }
 
-#restart:hover {
-  background: rgba(196, 92, 92, 0.15);
+.utility-controls .utility-button {
+  flex: 1 1 96px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+  border-width: 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.utility-controls .save-button {
+  color: #173b6c;
+  background: #e8f0ff;
+  border-color: #355f94;
+}
+
+.utility-controls .load-button {
+  color: #442765;
+  background: #f1e9ff;
+  border-color: #6b4c91;
+}
+
+.utility-controls .restart-button {
+  color: #6a320d;
+  background: #fff1dc;
+  border-color: #a14e20;
+}
+
+.utility-controls #save:hover,
+.utility-controls #load:hover,
+.utility-controls #restart:hover {
+  filter: brightness(0.94);
 }
 
 #save-status {
@@ -320,6 +377,17 @@ h3 {
 /* ---------- Utility ---------- */
 .hide {
   display: none !important;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
+.utility-controls .utility-button:focus-visible {
+  outline-color: #fff;
+  box-shadow: inset 0 0 0 2px #1a1821;
 }
 
 /* ---------- Responsive tweaks ---------- */

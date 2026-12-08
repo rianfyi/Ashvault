@@ -23,6 +23,7 @@ class Game {
     this.journal = [];
     this.health = 3;
     this.riddleSolved = false;
+    this.riddleSeconds = null;
   }
 }
 
@@ -104,15 +105,54 @@ const scenes = {
 
   treasure: new Scene("You found the treasure!",
     ["You slip past the drake.", "You leave with gold.", "You win."],
-    [], null, { text: "You win! Treasure found.", color: "#b8860b" }),
+    [], null, { text: "You win! Treasure found.", variant: "treasure" }),
 
   new_world: new Scene("You found a new world!",
     ["The shard lights the way through the tear.", "You land under three moons.", "You win."],
-    [], null, { text: "You win! New world found.", color: "#1e5f99" }),
+    [], null, { text: "You win! New world found.", variant: "new-world" }),
 
   death: new Scene("Game over",
     ["The ruins keep travelers.", "This road ends here.", "Try again."],
-    [], null, { text: "Game over. Try again.", color: "#b22222" })
+    [], null, { text: "Game over. Try again.", variant: "game-over" })
+};
+
+const imageAssets = {
+  castle: { filename: "scene.jpg", alt: "A medieval castle sits on a wooded hill beneath a cloudy sky." },
+  marsh: { filename: "marsh-landscape.jpg", alt: "Bare marsh shrubs and trees recede into dense morning fog above still water." },
+  passage: { filename: "stone-passage.jpg", alt: "A vaulted stone cellar in Chillon Castle, with exposed rock walls and a row of arches." },
+  cliffs: { filename: "rocky-cliffs.jpg", alt: "A rugged basalt sea cliff rises above the water, with dark caves at its base." }
+};
+
+const sceneImages = {
+  start: imageAssets.castle,
+  marsh: imageAssets.marsh,
+  shrine: imageAssets.marsh,
+  tunnel: imageAssets.passage,
+  keep: imageAssets.castle,
+  crypt: imageAssets.passage,
+  ridge: imageAssets.cliffs,
+  bridge: imageAssets.cliffs,
+  vault: imageAssets.passage,
+  rift: imageAssets.cliffs,
+  treasure: imageAssets.passage,
+  new_world: imageAssets.cliffs,
+  death: imageAssets.passage
+};
+
+const sceneHints = {
+  start: "Three roads leave the crossroads. Each leads to a different route through the ruins.",
+  marsh: "Follow the blue lights to the shrine. Wading into the deep mud ends the journey.",
+  shrine: "The Starlight Shard can light the way through the rift. The tunnel and bridge lead elsewhere.",
+  tunnel: "The warded door leads onward through the crypt.",
+  keep: "The sleeping knight carries a Runed Key. The steps lead down toward the crypt.",
+  crypt: "The Runed Key opens the iron door safely. Forcing the lock is dangerous.",
+  ridge: "Answer the gargoyle's riddle before the timer runs out. Wrong answers cost health.",
+  bridge: "The vault is across the bridge. Climbing down reaches the rift below.",
+  vault: "The drake guards the necklace. Sneaking past it is the safer path.",
+  rift: "The Starlight Shard lights a safe crossing. Without it, the rift is dangerous.",
+  treasure: "You slipped past the drake and left with the gold. Start over to explore another path.",
+  new_world: "The shard carried you through the rift to a new world beneath three moons.",
+  death: "This journey has ended. Choose Start over to begin again."
 };
 
 // grab the bits of the page we touch
@@ -125,6 +165,11 @@ const p2 = byId("paragraph2");
 const p3 = byId("paragraph3");
 const note = byId("note");
 const choices = byId("choices");
+const choiceButtons = [
+  byId("story-choice-1"),
+  byId("story-choice-2"),
+  byId("story-choice-3")
+];
 const ending = byId("ending");
 const inventoryList = byId("inventory");
 const journal = byId("journal");
@@ -139,6 +184,8 @@ const saveStatus = byId("save-status");
 let game = new Game();
 let timerId = null;
 let noteTimeout = null;
+const MANUAL_SAVE_KEY = "ashvault-save";
+const CHECKPOINT_SAVE_KEY = "ashvault-checkpoint";
 
 // a little creak when you pick something up
 function playSound() {
@@ -152,9 +199,9 @@ function playSound() {
 }
 
 // picture swap, filename in
-function setImage(filename) {
+function setImage(filename, alt) {
   image.src = "assets/" + filename;
-  image.alt = "An old castle in the ruins";
+  image.alt = alt;
 }
 
 // into the bag, but only once
@@ -179,6 +226,11 @@ function renderInventory() {
 
 // one more line in the journal
 function addJournal(text) {
+  game.journal.push(text);
+  renderJournalEntry(text);
+}
+
+function renderJournalEntry(text) {
   const p = document.createElement("p");
   p.textContent = text;
   journal.appendChild(p);
@@ -205,7 +257,7 @@ function updateHealth() {
 
 // show it or hide it
 function setHint(show) {
-  hint.textContent = "You are at " + scenes[game.scene].title + ".";
+  hint.textContent = sceneHints[game.scene] || "Explore the scene and choose a path.";
   hint.style.display = show ? "block" : "none";
 }
 
@@ -226,108 +278,233 @@ function clearExtras() {
   setHint(false);
 }
 
-// tick, tick, tick
-function startTimer() {
-  let left = 30;
+// Keep the remaining time in the saved game state.
+function startTimer(seconds) {
+  let left = seconds;
+  game.riddleSeconds = left;
   timerSpan.textContent = String(left);
+  if (left <= 0) {
+    enterScene("death");
+    return;
+  }
   timerId = setInterval(function () {
     left = left - 1;
+    game.riddleSeconds = left;
     timerSpan.textContent = String(left);
     if (left <= 0) {
       clearInterval(timerId);
       timerId = null;
-      showScene("death");
+      enterScene("death");
     }
   }, 1000);
 }
 
 // buttons for wherever we are
 function renderChoices(scene) {
-  choices.replaceChildren();
-  if (scene.ending) return;
-  scene.choices.forEach(function (choice) {
-    if (choice.needs && !game.inventory.includes(choice.needs)) return;
-    if (choice.flag && !game[choice.flag]) return;
-    const button = document.createElement("button");
+  const available = scene.ending ? [] : scene.choices.filter(function (choice) {
+    if (choice.needs && !game.inventory.includes(choice.needs)) return false;
+    if (choice.flag && !game[choice.flag]) return false;
+    return true;
+  });
+
+  choiceButtons.forEach(function (button, index) {
+    const choice = available[index];
+    button.hidden = !choice;
+    if (!choice) {
+      button.textContent = "";
+      delete button.dataset.next;
+      return;
+    }
     button.textContent = choice.label;
-    button.addEventListener("click", function () {
-      showScene(choice.next);
-    });
-    choices.appendChild(button);
+    button.dataset.next = choice.next;
   });
 }
 
-// stash the game as JSON
+choiceButtons.forEach(function (button) {
+  button.addEventListener("click", function () {
+    if (button.hidden || !button.dataset.next) return;
+    enterScene(button.dataset.next);
+  });
+});
+
+// Manual saves stay separate from automatic scene checkpoints.
 function saveGame(quiet) {
   try {
-    localStorage.setItem("ashvault-save", JSON.stringify(game));
+    localStorage.setItem(MANUAL_SAVE_KEY, JSON.stringify(game));
     if (!quiet) saveStatus.textContent = "Saved.";
   } catch (error) {
     saveStatus.textContent = "Could not save.";
   }
 }
 
-// put it back again
-function loadGame() {
+function saveCheckpoint() {
   try {
-    const raw = localStorage.getItem("ashvault-save");
-    if (!raw) {
-      saveStatus.textContent = "No save found.";
-      return;
-    }
-    game = Object.assign(new Game(), JSON.parse(raw));
-    renderInventory();
-    journal.replaceChildren();
-    clueList.replaceChildren();
-    game.journal.forEach(function (line) { addJournal(line); });
-    updateHealth();
-    showScene(game.scene);
-    saveStatus.textContent = "Loaded.";
+    localStorage.setItem(CHECKPOINT_SAVE_KEY, JSON.stringify(game));
   } catch (error) {
-    saveStatus.textContent = "Could not load.";
+    // Checkpoints are automatic; keep gameplay moving if storage is unavailable.
   }
 }
 
-// paint one room on the page
-function showScene(id) {
+function stringList(value, field, fallback) {
+  if (value === undefined && fallback) return [];
+  if (!Array.isArray(value) || !value.every(function (entry) { return typeof entry === "string"; })) {
+    throw new Error("Invalid " + field + " in save.");
+  }
+  return value.slice();
+}
+
+// Validate the whole snapshot before replacing the live game.
+function parseSavedGame(raw) {
+  const saved = JSON.parse(raw);
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+    throw new Error("Invalid save data.");
+  }
+
+  const has = function (object, key) { return Object.prototype.hasOwnProperty.call(object, key); };
+  if (typeof saved.scene !== "string" || !has(scenes, saved.scene)) {
+    throw new Error("Invalid scene in save.");
+  }
+  if (!Number.isInteger(saved.health) || saved.health < 0 || saved.health > 3) {
+    throw new Error("Invalid health in save.");
+  }
+  if (saved.inventory !== undefined && !Array.isArray(saved.inventory)) {
+    throw new Error("Invalid inventory in save.");
+  }
+  const inventory = saved.inventory === undefined ? [] : saved.inventory.slice();
+  if (!inventory.every(function (id) { return typeof id === "string" && has(items, id); }) ||
+      new Set(inventory).size !== inventory.length) {
+    throw new Error("Invalid inventory in save.");
+  }
+
+  const clues = stringList(saved.clues, "clues", true);
+  const journalLines = stringList(saved.journal, "journal", true);
+  if (saved.riddleSolved !== undefined && typeof saved.riddleSolved !== "boolean") {
+    throw new Error("Invalid riddle flag in save.");
+  }
+  const riddleSolved = saved.riddleSolved === undefined ? false : saved.riddleSolved;
+  let riddleSeconds = saved.riddleSeconds;
+  if (riddleSeconds === undefined ||
+      (riddleSeconds === null && saved.scene === "ridge" && !riddleSolved)) {
+    riddleSeconds = saved.scene === "ridge" && !riddleSolved ? 30 : null;
+  }
+  if (riddleSeconds !== null && (!Number.isInteger(riddleSeconds) || riddleSeconds < 0 || riddleSeconds > 30)) {
+    throw new Error("Invalid riddle timer in save.");
+  }
+
+  return Object.assign(new Game(), {
+    scene: saved.scene,
+    inventory: inventory,
+    clues: Array.from(new Set(clues)),
+    journal: journalLines,
+    health: saved.health,
+    riddleSolved: riddleSolved,
+    riddleSeconds: saved.scene === "ridge" && !riddleSolved ? riddleSeconds : null
+  });
+}
+
+// Restore a save without replaying scene-entry effects.
+function loadGame() {
+  let raw;
+  let sourceKey;
+  try {
+    raw = localStorage.getItem(MANUAL_SAVE_KEY);
+    sourceKey = MANUAL_SAVE_KEY;
+    if (raw === null) {
+      raw = localStorage.getItem(CHECKPOINT_SAVE_KEY);
+      sourceKey = CHECKPOINT_SAVE_KEY;
+    }
+  } catch (error) {
+    saveStatus.textContent = "Could not read saved game.";
+    return;
+  }
+  if (raw === null) {
+    saveStatus.textContent = "No save found.";
+    return;
+  }
+
+  let restoredGame;
+  try {
+    restoredGame = parseSavedGame(raw);
+  } catch (error) {
+    saveStatus.textContent = "Saved game is invalid.";
+    return;
+  }
+
+  game = restoredGame;
+  clearExtras();
+  renderInventory();
+  renderJournal();
+  clueList.replaceChildren();
+  updateHealth();
+  renderScene();
+  if (game.scene === "ridge" && !game.riddleSolved) {
+    startTimer(game.riddleSeconds);
+  }
+  saveStatus.textContent = sourceKey === MANUAL_SAVE_KEY ? "Loaded." : "Loaded checkpoint.";
+}
+
+function renderJournal() {
+  journal.replaceChildren();
+  game.journal.forEach(renderJournalEntry);
+}
+
+// Enter a room once, recording its visit and any scene-specific effects.
+function enterScene(id, options) {
   const scene = scenes[id];
   if (!scene) {
     note.textContent = "That scene does not exist.";
     return;
   }
 
+  if (choiceButtons.includes(document.activeElement)) {
+    document.activeElement.blur();
+  }
   clearExtras();
   game.scene = id;
   if (scene.item) addItem(scene.item);
   addClue(scene.title);
   addJournal("Went to " + scene.title);
 
+  game.riddleSeconds = id === "ridge" && !game.riddleSolved ? 30 : null;
+  renderScene();
+  if (id === "ridge" && !game.riddleSolved) startTimer(game.riddleSeconds);
+  if (id === "vault") {
+    noteTimeout = setTimeout(function () {
+      note.textContent = "The drake's eye opens a little.";
+    }, 3000);
+  }
+  if (!options || options.saveCheckpoint !== false) saveCheckpoint();
+}
+
+// Paint the current room from state without changing the story state.
+function renderScene() {
+  const id = game.scene;
+  const scene = scenes[id];
+  if (!scene) {
+    note.textContent = "That scene does not exist.";
+    return;
+  }
+
   title.textContent = scene.title;
-  setImage("scene.jpg");
+  const imageInfo = sceneImages[id];
+  setImage(imageInfo.filename, imageInfo.alt);
   p1.textContent = scene.text[0];
   p2.textContent = scene.text[1];
   p3.textContent = scene.text[2];
 
   if (scene.ending) {
     ending.textContent = scene.ending.text;
-    ending.style.color = scene.ending.color;
+    ending.className = "ending ending--" + scene.ending.variant;
   } else {
     ending.textContent = "";
-    ending.style.color = "";
+    ending.className = "ending";
   }
 
   renderChoices(scene);
 
   if (id === "ridge" && !game.riddleSolved) {
     riddleForm.classList.remove("hide");
-    startTimer();
   }
-  if (id === "vault") {
-    noteTimeout = setTimeout(function () {
-      note.textContent = "The drake's eye opens a little.";
-    }, 3000);
-  }
-  saveGame(true);
 }
 
 // is that the magic word?
@@ -340,6 +517,7 @@ riddleForm.addEventListener("submit", function (event) {
   }
   if (answer.toLowerCase() === "silence") {
     game.riddleSolved = true;
+    game.riddleSeconds = null;
     riddleFeedback.textContent = "Correct! The gargoyle lets you pass.";
     riddleForm.classList.add("hide");
     if (timerId !== null) {
@@ -350,13 +528,13 @@ riddleForm.addEventListener("submit", function (event) {
     renderChoices(scenes.ridge);
     addJournal("Solved the gargoyle's riddle.");
     playSound();
-    saveGame(true);
+    saveCheckpoint();
   } else {
     game.health = game.health - 1;
     updateHealth();
     riddleFeedback.textContent = "Wrong. Health is now " + game.health + ".";
-    if (game.health <= 0) showScene("death");
-    else saveGame(true);
+    if (game.health <= 0) enterScene("death");
+    else saveCheckpoint();
   }
   riddleInput.value = "";
 });
@@ -368,9 +546,12 @@ image.addEventListener("mouseout", function () { setHint(false); });
 document.addEventListener("keydown", function (event) {
   if (event.target.tagName === "INPUT") return;
   const buttons = choices.querySelectorAll("button");
-  if (event.key === "ArrowDown" && buttons.length) {
+  const visibleButtons = Array.from(buttons).filter(function (button) {
+    return !button.hidden;
+  });
+  if (event.key === "ArrowDown" && visibleButtons.length) {
     event.preventDefault();
-    buttons[0].focus();
+    visibleButtons[0].focus();
   } else if (event.key.toLowerCase() === "h") {
     setHint(true);
   } else if (event.key === "Escape") {
@@ -389,7 +570,7 @@ byId("restart").addEventListener("click", function () {
   saveStatus.textContent = "";
   addJournal("A new journey begins.");
   updateHealth();
-  showScene("start");
+  enterScene("start");
 });
 
 // leave a crumb so we know you came by
@@ -406,4 +587,4 @@ function markVisit() {
 
 markVisit();
 updateHealth();
-showScene("start");
+enterScene("start", { saveCheckpoint: false });
