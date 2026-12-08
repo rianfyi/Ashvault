@@ -103,7 +103,7 @@ We wrote pseudocode together and had each other write part of the JavaScript. We
 ## Project Files
 
 - `index.html`: the page: title, three paragraphs, image, buttons, input, and lists.
-- `styles.css`: simple colors, fonts, image size, and button styling.
+- `styles.css`: Dark fantasy theme, layout, status bar, choice buttons, ending badges, inventory styling, and responsive design.
 - `script.js`: the 13 scenes, three classes, item checks, riddle, timer, save/load, and event listeners.
 - `assets/`: the castle picture and sound effect.
 
